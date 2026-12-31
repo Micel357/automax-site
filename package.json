@@ -8,7 +8,7 @@
     "build": "vite build",
     "build:preview": "vite build --mode preview",
     "preview": "vite preview",
-    "test": "node --test scripts/",
+    "test": "node --test scripts/site.test.mjs",
     "assets": "node scripts/gerar-imagens.mjs"
   },
   "dependencies": {
