@@ -87,6 +87,14 @@ test('fallback sem JS preserva CTA e menu reinicia ao mudar breakpoint', () => {
   assert.match(script, /if \(menuMobile\.matches\) menuBotao\?\.focus/);
 });
 
+test('contraste forçado mantém foco da marca e alto contraste oculta a decoração', () => {
+  assert.match(css, /\.topo-marca:focus-visible \{ outline-color: Highlight/);
+  assert.match(css, /:root\[data-contrast="high"\] \.mundo-lente \{ display: none/);
+  assert.match(bloco('.pular'), /border: 2px solid var\(--border-strong\)/);
+  assert.match(fonte, /Preferências de exibição ficam neste navegador/);
+  assert.match(fonte, /og:title" content="Automatize tarefas\. Conecte sistemas\./);
+});
+
 test('tema escuro do sistema e o manual usam os mesmos tokens', () => {
   const claro = tokens(':root');
   const escuro = tokens(':root[data-theme="dark"]');

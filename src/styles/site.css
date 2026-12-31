@@ -83,7 +83,7 @@ p { text-wrap: pretty; }
 :focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; border-radius: 6px; }
 .azul, .rodape { --focus-ring: var(--brand-ink); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.pular { position: fixed; z-index: 100; top: .75rem; left: .75rem; padding: .75rem 1.25rem; background: var(--brand-navy); color: var(--brand-ink); border-radius: 8px; transform: translateY(-200%); }
+.pular { position: fixed; z-index: 100; top: .75rem; left: .75rem; padding: .75rem 1.25rem; background: var(--surface); color: var(--ink); border: 2px solid var(--border-strong); border-radius: 8px; transform: translateY(-200%); }
 .pular:focus { transform: none; }
 
 .botao { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: .75rem 1.75rem; border: var(--bw) solid var(--edge); border-radius: 99px; background: var(--accent); color: var(--accent-ink); font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; transition: background-color .2s; }
@@ -292,10 +292,15 @@ p { text-wrap: pretty; }
   :root:not([data-motion="full"]) { scroll-behavior: auto; }
   :root:not([data-motion="full"]) *, :root:not([data-motion="full"]) *::before, :root:not([data-motion="full"]) *::after { transition-duration: .01ms !important; }
 }
+:root[data-contrast="high"] .mundo-lente { display: none; }
+@media (prefers-contrast: more) {
+  :root:not([data-contrast="normal"]) .mundo-lente { display: none; }
+}
 /* Cores forçadas pelo sistema (ex.: Contraste do Windows) */
 @media (forced-colors: active) {
   :root { --edge: CanvasText; --bw: 2px; --deco: underline; }
   .hero-texto::before, .mundo-lente { display: none; }
+  .topo-marca:focus-visible { outline-color: Highlight; }
   .contato input:checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
   .prefs-painel button[aria-pressed="true"]::before, .processo ol::before, .processo ol::after { forced-color-adjust: none; background: CanvasText; }
   .camada.ativa { forced-color-adjust: none; background: Highlight; }
