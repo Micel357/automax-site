@@ -4,7 +4,7 @@ const numeroValido = (n) => /^55\d{10,11}$/.test(n);
 export function validar(c) {
   const erros = [];
   if (!numeroValido(c.whatsapp)) erros.push('whatsapp: informe 55 + DDD + número, só dígitos');
-  if (!/^https:\/\/[^/\s]+$/.test(c.siteUrl)) erros.push('siteUrl: informe o domínio com https:// e sem barra no fim');
+  if (!/^https:\/\/\S*[^/\s]$/.test(c.siteUrl)) erros.push('siteUrl: informe o domínio com https:// e sem barra no fim');
   return erros;
 }
 
@@ -25,6 +25,7 @@ export function renderizar(html, c) {
     ...(pronto && { contactPoint: { '@type': 'ContactPoint', telephone: `+${c.whatsapp}`, contactType: 'sales', availableLanguage: 'pt-BR' } }),
   };
   const head = [
+    !pronto && '<meta name="robots" content="noindex">', // fora do Google até o contato funcionar
     url && `<link rel="canonical" href="${esc(url)}/">`,
     url && `<meta property="og:url" content="${esc(url)}/">`,
     url && `<meta property="og:image" content="${esc(url)}/img/og-automax.jpg">`,
@@ -35,7 +36,7 @@ export function renderizar(html, c) {
 
   return html
     .replace('<!--head-->', head)
-    .replace('<!--aviso-->', pronto ? '' : '<p class="pendente" role="status">Prévia: falta configurar o número do WhatsApp em <code>site.config.js</code>. Até lá, os botões trazem para esta seção.</p>')
+    .replace('<!--aviso-->', pronto ? '' : '<p class="pendente" role="status">Nosso WhatsApp será ativado aqui em breve.</p>')
     .replace(/\{\{wa:(\w+)\}\}/g, (_, k) => esc(linkWhatsapp(c, k)) + (pronto ? '" target="_blank" rel="noopener' : ''))
     .replace(/\{\{msg:(\w+)\}\}/g, (_, k) => esc(c.mensagens[k]))
     .replace(/\{\{preco:(\w+)\}\}/g, (_, k) => esc(c.precos[k] || 'Valor definido na proposta'));

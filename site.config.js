@@ -5,10 +5,9 @@ export default {
 
   // Endereço final do site, sem barra no fim (ex.: https://seudominio.com.br).
   // Ativa URL canônica, sitemap e imagem de compartilhamento.
-  siteUrl: '',
+  siteUrl: 'https://kaioalbuquerque.github.io/automax-site',
 
   // Deixe vazio para exibir "Valor definido na proposta".
-  // Valores-base do catálogo de 25/12/2026. Mantenha o "a partir de" até fechar escopo e margem.
   precos: {
     start: 'Implantação a partir de R$ 1.397 + R$ 129/mês',
     business: 'Implantação a partir de R$ 2.497 + R$ 249/mês',
