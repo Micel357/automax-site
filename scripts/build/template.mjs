@@ -36,7 +36,9 @@ export function renderizar(html, c) {
 
   return html
     .replace('<!--head-->', head)
-    .replace('<!--aviso-->', pronto ? '' : '<p class="pendente" role="status">Nosso WhatsApp será ativado aqui em breve.</p>')
+    .replace('<!--aviso-previa-->', pronto ? '' : '<p class="catalogo-status" role="status">Prévia do catálogo · contratação indisponível no momento.</p>')
+    .replace('<!--aviso-->', pronto ? '' : '<p class="pendente" role="status">WhatsApp comercial e e-mail institucional serão ativados em breve. Esta é uma prévia; nenhuma mensagem será enviada.</p>')
+    .replace('<!--contato-botao-->', pronto ? '<a class="botao botao-grande" id="enviar" href="{{wa:contato}}">Abrir no WhatsApp</a>' : '<p id="enviar" class="pendente" role="status">Canal comercial em preparação.</p>')
     .replace(/\{\{wa:(\w+)\}\}/g, (_, k) => esc(linkWhatsapp(c, k)) + (pronto ? '" target="_blank" rel="noopener' : ''))
     .replace(/\{\{msg:(\w+)\}\}/g, (_, k) => esc(c.mensagens[k]))
     .replace(/\{\{preco:(\w+)\}\}/g, (_, k) => esc(c.precos[k] || 'Valor definido na proposta'));
