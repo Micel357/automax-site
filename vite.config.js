@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
+import { readFileSync } from 'node:fs';
 import config from './config/site.config.js';
-import { renderizar, validar } from './scripts/build/template.mjs';
+import { gerarRobots, gerarSitemap, renderizar, renderizar404, validar } from './scripts/build/template.mjs';
 
 export default defineConfig(({ mode, command }) => ({
   base: './',
@@ -16,9 +17,10 @@ export default defineConfig(({ mode, command }) => ({
     },
     transformIndexHtml: { order: 'pre', handler: (html) => renderizar(html, config) },
     generateBundle() {
-      const url = config.siteUrl;
-      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\n${url ? `Sitemap: ${url}/sitemap.xml\n` : ''}` });
-      if (url) this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${url}/</loc></url></urlset>\n` });
+      this.emitFile({ type: 'asset', fileName: '404.html', source: renderizar404(readFileSync(new URL('./404.html', import.meta.url), 'utf8'), config) });
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: gerarRobots(config) });
+      const sitemap = gerarSitemap(config);
+      if (sitemap) this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap });
     },
   }],
 }));

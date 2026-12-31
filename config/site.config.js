@@ -49,6 +49,6 @@ export default {
     business: 'Olá, AUTOMAX! Vim pelo site e quero conversar sobre o plano Business.',
     pro: 'Olá, AUTOMAX! Vim pelo site e quero conversar sobre o plano Pro.',
     medida: 'Olá, AUTOMAX! Vim pelo site e preciso de um projeto sob medida.',
-    contato: 'Olá, AUTOMAX! Vim pelo site. Aqui, o cliente espera mais por uma primeira resposta. Podem analisar meu caso?',
+    contato: 'Olá, AUTOMAX! Vim pelo site e quero solicitar um diagnóstico.',
   },
 };

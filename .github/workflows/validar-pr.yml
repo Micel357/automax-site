@@ -34,3 +34,5 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build:preview
+      - name: Validar o bloqueio da build final sem contato oficial
+        run: npm run build:verify-gate

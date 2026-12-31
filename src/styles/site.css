@@ -323,3 +323,24 @@ p { text-wrap: pretty; }
 .catalogo-grupo dd { font-weight: 600; color: var(--ink); }
 .catalogo-nota { margin-top: 1.25rem; max-width: 80ch; color: var(--ink-muted); }
 @media (min-width: 1100px) { .catalogo-grupo dl > div { grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); } }
+
+/* Jornadas e pilares são cartões legíveis sem rolagem animada ou JavaScript. */
+.solucoes-grade { display: block; }
+.camadas-palco { display: none; }
+.passos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
+.passos article { min-height: 0; justify-content: flex-start; padding: clamp(1.25rem, 3vw, 2rem); background: var(--surface); border: var(--bw) solid var(--border); border-radius: 16px; }
+.passos h3 { font-size: clamp(1.3rem, 2vw, 1.75rem); }
+.passos p { margin-top: .75rem; }
+.passos .ativo h3 { text-decoration: none; }
+.jornadas { padding: var(--respiro) var(--margem); }
+.jornadas-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
+.jornada { display: flex; flex-direction: column; align-items: flex-start; gap: .75rem; padding: clamp(1.25rem, 3vw, 2rem); background: var(--surface); border: var(--bw) solid var(--border); border-radius: 16px; }
+.jornada h3 { font-size: clamp(1.5rem, 3vw, 2.25rem); }
+.jornada > p:not(.catalogo-status) { color: var(--ink-muted); max-width: 50ch; }
+.jornada .botao { margin-top: auto; }
+.processo ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 960px) { .processo ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .passos, .jornadas-grade { grid-template-columns: minmax(0, 1fr); }
+  .processo ol { grid-template-columns: minmax(0, 1fr); }
+}

@@ -85,18 +85,33 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('pointerdown', (e) => { if (topo && !topo.contains(e.target)) fecharTudo(); });
 topo?.addEventListener('focusout', (e) => { if (e.relatedTarget && !topo.contains(e.relatedTarget)) fecharTudo(); });
 
-// Contato: a escolha do visitante vira a mensagem do WhatsApp
+// Diagnóstico estático: a seleção fica apenas na memória desta página.
 const previa = $('#previa');
 const enviar = $('#enviar');
-function atualizarMensagem() {
-  if (!previa || !enviar) return;
-  const texto = `Olá, AUTOMAX! Vim pelo site. Aqui, o cliente espera mais ${$('input[name=espera]:checked').value}. Podem analisar meu caso?`;
-  previa.textContent = texto;
-  if (enviar.hostname === 'wa.me') enviar.href = `${enviar.origin}${enviar.pathname}?text=${encodeURIComponent(texto)}`;
+function atualizarDiagnostico() {
+  if (!previa) return;
+  const demanda = $('input[name=demanda]:checked');
+  if (!demanda) return;
+  previa.textContent = `Triagem local: ${demanda.value}. Nenhuma informação é enviada ou armazenada.`;
+  if (!enviar?.matches('[data-whatsapp-action]')) return;
+  const destino = new URL(enviar.href);
+  if (destino.protocol === 'https:' && destino.hostname === 'wa.me') {
+    const mensagem = `Olá, AUTOMAX! Vim pelo site e quero avaliar: ${demanda.value}.`;
+    destino.searchParams.set('text', mensagem);
+    enviar.href = destino.toString();
+    previa.textContent = `Prévia, ainda não enviada: “${mensagem}” O texto só vai para o WhatsApp se você clicar no botão.`;
+  }
 }
-$$('input[name=espera]').forEach((r) => r.addEventListener('change', atualizarMensagem));
-const marcada = $('input[name=espera]:checked');
-if (marcada && marcada.value !== 'por uma primeira resposta') atualizarMensagem(); // formulário restaurado pelo navegador
+$$('input[name=demanda]').forEach((r) => r.addEventListener('change', atualizarDiagnostico));
+atualizarDiagnostico();
+enviar?.addEventListener('click', (event) => {
+  if (!enviar.matches('[data-whatsapp-action]') || enviar.protocol !== 'https:' || enviar.hostname !== 'wa.me') {
+    event.preventDefault();
+    return;
+  }
+  const nota = $('.contato-nota');
+  if (nota) nota.textContent = 'Contato pendente. Este site não envia a mensagem nem sabe se ela foi enviada. Revise a mensagem e confirme o envio no WhatsApp.';
+});
 
 // Soluções: a camada acompanha o texto em leitura (também sem movimento)
 const camadas = $$('.camada');

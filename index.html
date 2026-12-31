@@ -12,17 +12,17 @@
   <meta property="og:title" content="Automatize tarefas. Conecte sistemas. Faça seu negócio evoluir.">
   <meta property="og:description" content="Automação, inteligência artificial e integrações para sua empresa atender, vender e operar melhor.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="/favicon.png" type="image/png">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="/fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/src/styles/site.css">
+  <link rel="icon" href="./favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="preload" href="./fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./src/styles/site.css">
   <!--head-->
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
 <header class="topo">
-  <a class="topo-marca" href="#inicio" aria-label="AUTOMAX, início"><img src="/img/automax-marca.webp" width="389" height="96" alt=""></a>
+  <a class="topo-marca" href="#inicio" aria-label="AUTOMAX, início"><img src="./img/automax-marca.webp" width="389" height="96" alt=""></a>
   <button class="menu-botao" id="menu-botao" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icone" aria-hidden="true"></span>Menu</button>
   <div class="menu" id="menu">
     <nav aria-label="Principal">
@@ -40,7 +40,7 @@
         <button type="button" data-pref="motion" aria-pressed="false">Reduzir movimento</button>
       </div>
     </details>
-    <a class="botao botao-menor" href="{{wa:geral}}">Solicitar diagnóstico</a>
+    <a class="botao botao-menor" href="#contato">Solicitar diagnóstico</a>
   </div>
 </header>
 
@@ -81,7 +81,7 @@
         <p>Desenvolvemos soluções digitais personalizadas para profissionais e empresas, simplificando processos, atendimento e operação.</p>
         <div class="acoes">
           <a class="botao" href="#solucoes">Explorar soluções</a>
-          <a class="botao botao-claro" href="{{wa:geral}}">Solicitar diagnóstico</a>
+          <a class="botao botao-claro" href="#contato">Solicitar diagnóstico</a>
         </div>
       </div>
     </div>
@@ -131,7 +131,7 @@
 </section>
 
 <section class="solucoes" id="solucoes" aria-labelledby="t-solucoes">
-  <h2 id="t-solucoes">Quatro camadas que trabalham juntas.</h2>
+  <h2 id="t-solucoes">Quatro frentes para fazer sua operação avançar.</h2>
   <div class="solucoes-grade">
     <div class="camadas-palco" aria-hidden="true">
       <div class="camadas">
@@ -142,11 +142,29 @@
       </div>
     </div>
     <div class="passos">
-      <article class="ativo"><h3>Atendimento e IA</h3><p>Assistentes respondem dúvidas frequentes e fazem a triagem, inclusive no WhatsApp. O que foge do comum vai para uma pessoa.</p></article>
-      <article><h3>Marketing e vendas</h3><p>Captação e organização de leads, CRM com etapas claras, lembretes de retorno e relatórios. Cada contato tem um próximo passo.</p></article>
-      <article><h3>Automação e integrações</h3><p>Formulários, planilhas, CRM e sistemas passam a trocar informações. Alertas e rotinas acontecem sem ninguém copiar e colar.</p></article>
-      <article><h3>Sites que captam</h3><p>Landing pages, sites institucionais e lojas virtuais, prontos para receber o visitante e levar o contato ao lugar certo.</p></article>
+      <article class="ativo"><h3>Automações e agentes de IA</h3><p>Automatize tarefas repetitivas e organize o atendimento com revisão humana para situações que pedem uma pessoa.</p></article>
+      <article><h3>Sistemas personalizados</h3><p>Desenhe ferramentas e fluxos que acompanham os requisitos específicos da sua operação.</p></article>
+      <article><h3>Sites e experiências digitais</h3><p>Apresente seus serviços, produtos e jornadas digitais com uma experiência clara em diferentes telas.</p></article>
+      <article><h3>Integrações e suporte técnico</h3><p>Conecte sistemas conforme escopo e conte com suporte definido em proposta e contrato.</p></article>
     </div>
+  </div>
+</section>
+
+<section class="jornadas" aria-labelledby="t-jornadas">
+  <h2 id="t-jornadas">Escolha como começar.</h2>
+  <div class="jornadas-grade">
+    <article class="jornada">
+      <p class="catalogo-status">Jornada 1</p>
+      <h3>Solução pronta</h3>
+      <p>Consulte o catálogo e compare valores de referência. O produto piloto segue em validação, sem compra, checkout ou download.</p>
+      <a class="botao" href="#catalogo">Explorar catálogo</a>
+    </article>
+    <article class="jornada">
+      <p class="catalogo-status">Jornada 2</p>
+      <h3>Projeto personalizado</h3>
+      <p>Faça uma triagem estática e sem dados pessoais. Ela organiza o assunto para uma conversa futura, sem enviar ou guardar informações.</p>
+      <a class="botao botao-claro" href="#contato">Iniciar diagnóstico</a>
+    </article>
   </div>
 </section>
 
@@ -170,12 +188,14 @@
 </section>
 
 <section class="processo" id="processo" aria-labelledby="t-processo">
-  <h2 id="t-processo">Do diagnóstico ao acompanhamento.</h2>
+  <h2 id="t-processo">Seis passos, do diagnóstico ao suporte.</h2>
   <ol>
     <li><h3>Diagnóstico</h3><p>Entendemos como o processo funciona hoje e onde ele trava.</p></li>
-    <li><h3>Planejamento</h3><p>Você recebe o escopo por escrito: o que entra, o que não entra e quanto custa.</p></li>
-    <li><h3>Implantação</h3><p>Configuramos, integramos e testamos. Sua equipe aprende a usar e valida.</p></li>
-    <li><h3>Acompanhamento</h3><p>Observamos o uso, fazemos as correções previstas e apontamos o que pode melhorar.</p></li>
+    <li><h3>Levantamento de requisitos</h3><p>Detalhamos necessidades, sistemas envolvidos e limites do escopo.</p></li>
+    <li><h3>Proposta</h3><p>Você recebe escopo, prazos e valores para avaliar antes de aprovar.</p></li>
+    <li><h3>Desenvolvimento e testes</h3><p>Construímos e validamos a solução com critérios combinados.</p></li>
+    <li><h3>Entrega</h3><p>Apresentamos o resultado e orientamos sua equipe na utilização.</p></li>
+    <li><h3>Suporte</h3><p>Seguimos o suporte e as correções previstos no contrato.</p></li>
   </ol>
 </section>
 
@@ -237,30 +257,30 @@
 
 <section class="contato" id="contato" aria-labelledby="t-contato">
   <div class="contato-texto">
-    <h2 id="t-contato">Vamos olhar o atendimento da sua empresa.</h2>
+    <h2 id="t-contato">Diagnóstico inicial, sem dados pessoais.</h2>
     <!--aviso-->
     <fieldset>
-      <legend>Onde o cliente espera mais?</legend>
-      <label><input type="radio" name="espera" value="por uma primeira resposta" checked><span>Na primeira resposta</span></label>
-      <label><input type="radio" name="espera" value="por um retorno que ficou pendente"><span>No retorno</span></label>
-      <label><input type="radio" name="espera" value="porque a equipe está presa em tarefas repetidas"><span>Nas tarefas repetidas</span></label>
-      <label><input type="radio" name="espera" value="porque nossas ferramentas não conversam entre si"><span>Entre ferramentas</span></label>
+      <legend>Qual tipo de demanda você quer avaliar?</legend>
+      <label><input type="radio" name="demanda" value="Automação e agentes de IA" checked><span>Automações e agentes de IA</span></label>
+      <label><input type="radio" name="demanda" value="Sistemas personalizados"><span>Sistemas personalizados</span></label>
+      <label><input type="radio" name="demanda" value="Sites e experiências digitais"><span>Sites e experiências digitais</span></label>
+      <label><input type="radio" name="demanda" value="Integrações e suporte técnico"><span>Integrações e suporte técnico</span></label>
     </fieldset>
   </div>
   <div class="contato-mensagem">
-    <p class="balao resposta" id="previa" aria-live="polite">{{msg:contato}}</p>
+    <p class="balao resposta" id="previa" aria-live="polite">Triagem local: Automações e agentes de IA. Nenhuma informação é enviada ou armazenada.</p>
     <!--contato-botao-->
-    <p class="contato-nota">Você revisa a mensagem antes de enviar. Este site não guarda seus dados de contato. Preferências de exibição ficam neste navegador.</p>
+    <p class="contato-nota">Status do contato: pendente. A seleção só atualiza a prévia nesta página; o site não envia mensagens. Nenhum dado pessoal é solicitado ou armazenado. Preferências de exibição ficam neste navegador.</p>
   </div>
 </section>
 </main>
 
 <footer class="rodape">
-  <img src="/img/automax-logo.webp" width="787" height="208" loading="lazy" alt="AUTOMAX, Automação Inteligente. Otimize, automatize, evolua.">
+  <img src="./img/automax-logo.webp" width="787" height="208" loading="lazy" alt="AUTOMAX, Automação Inteligente. Otimize, automatize, evolua.">
   <p>Tecnologia que simplifica. Processos que evoluem.</p>
   <nav aria-label="Rodapé"><a href="#solucoes">Soluções</a><a href="#processo">Como funciona</a><a href="#catalogo">Catálogo</a><a href="#planos">Planos</a><a href="#contato">Contato</a></nav>
   <small>© 2026 AUTOMAX</small>
 </footer>
-<script type="module" src="/src/main.js"></script>
+<script type="module" src="./src/main.js"></script>
 </body>
 </html>
