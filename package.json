@@ -1,0 +1,22 @@
+{
+  "name": "automax-site",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:preview": "vite build --mode preview",
+    "preview": "vite preview",
+    "test": "node --test scripts/",
+    "assets": "node scripts/gerar-imagens.mjs"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^6.0.2",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.6"
+  }
+}
