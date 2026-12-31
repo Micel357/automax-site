@@ -28,6 +28,7 @@
     <nav aria-label="Principal">
       <a href="#solucoes">Soluções</a>
       <a href="#processo">Como funciona</a>
+      <a href="#catalogo">Catálogo</a>
       <a href="#planos">Planos</a>
     </nav>
     <!-- Depende de JavaScript: o script revela o painel -->
@@ -76,6 +77,7 @@
     <div class="hero-texto">
       <div class="hero-conteudo">
         <h1 id="titulo">Automatize tarefas. Conecte sistemas. Faça seu negócio evoluir.</h1>
+        <!--aviso-previa-->
         <p>Desenvolvemos soluções digitais personalizadas para profissionais e empresas, simplificando processos, atendimento e operação.</p>
         <div class="acoes">
           <a class="botao" href="#solucoes">Explorar soluções</a>
@@ -148,6 +150,25 @@
   </div>
 </section>
 
+<section class="catalogo" id="catalogo" aria-labelledby="t-catalogo">
+  <h2 id="t-catalogo">Catálogo de soluções</h2>
+  <p class="catalogo-intro">Explore soluções e valores iniciais da tabela comercial. Os serviços são contratados após definição de escopo; o catálogo de produtos prontos terá compra e instalação somente após validação técnica e comercial.</p>
+  <article class="catalogo-piloto">
+    <p class="catalogo-status">Em desenvolvimento · produto piloto</p>
+    <h3>Central de Vendas — Start</h3>
+    <p>Organização de pedidos, estoque e informações de venda. Integrações com marketplaces serão modulares e dependem de aprovação, credenciais e testes de cada plataforma.</p>
+    <p><strong>Requisitos:</strong> ambiente compatível, permissões do lojista e validação do conector escolhido. Demonstração, instalação e preço específico ainda não disponíveis.</p>
+    <a href="#planos">Conheça as modalidades</a>
+  </article>
+  <div class="catalogo-lista">
+    <details class="catalogo-grupo"><summary>Automações empresariais</summary><p>Configuração dos fluxos, integrações previstas, testes e orientação de uso.</p><dl><div><dt>Automação de tarefas simples</dt><dd>{{preco:tarefas}}</dd></div><div><dt>Automação de atendimento</dt><dd>{{preco:atendimento}}</dd></div><div><dt>Automação de WhatsApp</dt><dd>{{preco:wa_automacao}}</dd></div><div><dt>Captação e organização de leads</dt><dd>{{preco:leads}}</dd></div><div><dt>Integração entre sistemas</dt><dd>{{preco:integracao}}</dd></div><div><dt>Automação de vendas</dt><dd>{{preco:vendas}}</dd></div><div><dt>Automação administrativa</dt><dd>{{preco:administrativa}}</dd></div><div><dt>Agente de IA personalizado</dt><dd>{{preco:agente}}</dd></div></dl></details>
+    <details class="catalogo-grupo"><summary>Sites e experiências digitais</summary><p>Implantação conforme escopo; manutenção, hospedagem e domínio são separados.</p><dl><div><dt>Landing page</dt><dd>{{preco:landing}}</dd></div><div><dt>Site institucional básico</dt><dd>{{preco:site_basico}}</dd></div><div><dt>Site institucional profissional</dt><dd>{{preco:site_profissional}}</dd></div><div><dt>Site empresarial personalizado</dt><dd>{{preco:site_personalizado}}</dd></div><div><dt>Catálogo digital de produtos</dt><dd>{{preco:catalogo_digital}}</dd></div><div><dt>Loja virtual</dt><dd>{{preco:loja}}</dd></div><div><dt>Site com automação integrada</dt><dd>{{preco:site_automacao}}</dd></div></dl></details>
+    <details class="catalogo-grupo"><summary>Manutenção e suporte de sites</summary><p>Mensalidades com limites contratuais; não incluem serviços de terceiros.</p><dl><div><dt>Essencial — verificação básica</dt><dd>{{preco:essencial}}</dd></div><div><dt>Profissional — verificação, backups, atualizações e suporte</dt><dd>{{preco:profissional}}</dd></div><div><dt>Premium — itens anteriores, pequenas alterações e suporte prioritário</dt><dd>{{preco:premium}}</dd></div></dl></details>
+    <details class="catalogo-grupo"><summary>Serviços adicionais</summary><p>Complementos mediante orçamento e aprovação de escopo.</p><dl><div><dt>Página adicional</dt><dd>{{preco:pagina}}</dd></div><div><dt>Formulário personalizado</dt><dd>{{preco:formulario}}</dd></div><div><dt>Integração adicional simples</dt><dd>{{preco:integracao_extra}}</dd></div><div><dt>Novo fluxo de automação</dt><dd>{{preco:fluxo}}</dd></div><div><dt>Configuração de CRM</dt><dd>{{preco:crm}}</dd></div><div><dt>Configuração de domínio</dt><dd>{{preco:dominio}}</dd></div><div><dt>Configuração de e-mail profissional</dt><dd>{{preco:email}}</dd></div><div><dt>Treinamento adicional</dt><dd>{{preco:treinamento}}</dd></div><div><dt>Desenvolvimento personalizado</dt><dd>{{preco:personalizado}}</dd></div></dl></details>
+  </div>
+  <p class="catalogo-nota">Valores de referência, sujeitos a requisitos, volume e complexidade. Implantação: 50% na contratação e 50% na entrega; mensalidade antecipada conforme contrato. Novas funcionalidades e licenças externas são cobradas separadamente.</p>
+</section>
+
 <section class="processo" id="processo" aria-labelledby="t-processo">
   <h2 id="t-processo">Do diagnóstico ao acompanhamento.</h2>
   <ol>
@@ -173,7 +194,7 @@
 <section class="planos" id="planos" aria-labelledby="t-planos">
   <div class="planos-topo">
     <h2 id="t-planos">Comece pelo que sua empresa precisa agora.</h2>
-    <p>O escopo fica definido na proposta, antes de qualquer contratação.</p>
+    <p>Pacotes combinados de referência. O nível Start será a opção para produtos prontos quando liberados; Business e Pro são consultivos, com personalização, instalação e suporte conforme escopo.</p>
   </div>
   <div class="planos-grade">
     <article class="plano">
@@ -181,7 +202,7 @@
       <p class="plano-para">Para ter um ponto de contato pronto, com escopo definido.</p>
       <ul><li>Landing page</li><li>Botão de WhatsApp</li><li>Formulário de contato</li><li>Configuração e publicação</li><li>Suporte básico</li></ul>
       <p class="plano-valor">{{preco:start}}</p>
-      <a class="botao" href="{{wa:start}}">Quero o Start</a>
+      <a class="botao" href="{{wa:start}}">Consultar Start</a>
     </article>
     <article class="plano">
       <h3>Business</h3>
@@ -199,8 +220,8 @@
     </article>
   </div>
   <div class="planos-notas">
-    <p>Seu caso não cabe em um plano? <a href="{{wa:medida}}">Peça um projeto sob medida</a>.</p>
-    <p>Domínio, hospedagem, consumo de IA, tarifas do WhatsApp e licenças de terceiros são cobrados à parte quando aplicáveis.</p>
+    <p><strong>Projetos do zero, sob orçamento.</strong> Se não houver produto compatível, levantamos requisitos, projetamos a arquitetura, desenvolvemos, testamos e entregamos uma solução específica. <a href="{{wa:medida}}">Solicite um diagnóstico para projeto sob medida</a>.</p>
+    <p>Domínio, hospedagem, consumo de IA, tarifas do WhatsApp e licenças de terceiros são cobrados à parte quando aplicáveis. Mensalidade cobre somente manutenção e suporte descritos no contrato, não desenvolvimento ilimitado ou atendimento 24 horas.</p>
   </div>
 </section>
 
@@ -228,7 +249,7 @@
   </div>
   <div class="contato-mensagem">
     <p class="balao resposta" id="previa" aria-live="polite">{{msg:contato}}</p>
-    <a class="botao botao-grande" id="enviar" href="{{wa:contato}}">Abrir no WhatsApp</a>
+    <!--contato-botao-->
     <p class="contato-nota">Você revisa a mensagem antes de enviar. Este site não guarda seus dados de contato. Preferências de exibição ficam neste navegador.</p>
   </div>
 </section>
@@ -237,7 +258,7 @@
 <footer class="rodape">
   <img src="/img/automax-logo.webp" width="787" height="208" loading="lazy" alt="AUTOMAX, Automação Inteligente. Otimize, automatize, evolua.">
   <p>Tecnologia que simplifica. Processos que evoluem.</p>
-  <nav aria-label="Rodapé"><a href="#solucoes">Soluções</a><a href="#processo">Como funciona</a><a href="#planos">Planos</a><a href="#contato">Contato</a></nav>
+  <nav aria-label="Rodapé"><a href="#solucoes">Soluções</a><a href="#processo">Como funciona</a><a href="#catalogo">Catálogo</a><a href="#planos">Planos</a><a href="#contato">Contato</a></nav>
   <small>© 2026 AUTOMAX</small>
 </footer>
 <script type="module" src="/src/main.js"></script>

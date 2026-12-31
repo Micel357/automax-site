@@ -20,6 +20,9 @@ test('links do WhatsApp levam número e mensagem', () => {
 test('sem número, botões levam ao contato e o aviso aparece', () => {
   const html = renderizar(fonte, { ...config, whatsapp: '' });
   assert.ok(!html.includes('wa.me') && html.includes('class="pendente"'));
+  assert.match(html, /Prévia do catálogo/);
+  assert.match(html, /Canal comercial em preparação/);
+  assert.doesNotMatch(html, /id="enviar" href=/);
 });
 test('página pronta não tem marcador, aviso ou âncora quebrada', () => {
   const html = renderizar(fonte, pronto);
@@ -64,7 +67,8 @@ test('hero traz a proposta, os dois CTAs e a simulação rotulada', () => {
   assert.match(fonte, /<figcaption><strong>Simulação<\/strong>/);
 });
 test('fonte mantém sete CTAs comerciais, nenhum preço escrito e noindex na prévia', () => {
-  assert.equal(fonte.match(/\{\{wa:\w+\}\}/g).length, 7);
+  assert.equal(fonte.match(/\{\{wa:\w+\}\}/g).length, 6);
+  assert.match(fonte, /<!--contato-botao-->/);
   assert.ok(!/R\$/.test(fonte));
   assert.match(renderizar(fonte, { ...config, whatsapp: '' }), /name="robots" content="noindex"/);
 });
@@ -93,6 +97,18 @@ test('contraste forçado mantém foco da marca e alto contraste oculta a decora�
   assert.match(bloco('.pular'), /border: 2px solid var\(--border-strong\)/);
   assert.match(fonte, /Preferências de exibição ficam neste navegador/);
   assert.match(fonte, /og:title" content="Automatize tarefas\. Conecte sistemas\./);
+});
+
+test('catálogo distingue piloto, modalidades e tabela comercial autorizada', () => {
+  const html = renderizar(fonte, { ...config, whatsapp: '' });
+  for (const [key, esperado] of Object.entries({start:'R$ 1.397 + R$ 149/mês',business:'R$ 2.997 + R$ 297/mês',pro:'R$ 4.997 + R$ 597/mês'})) assert.ok(config.precos[key].includes(esperado) && html.includes(esperado));
+  assert.match(html, /Central de Vendas — Start/);
+  assert.match(html, /produto piloto/);
+  assert.match(html, /preço específico ainda não disponíveis/);
+  assert.match(html, /Projetos do zero, sob orçamento/);
+  assert.equal((fonte.match(/class="catalogo-grupo"/g)||[]).length,4);
+  for(const key of [...fonte.matchAll(/\{\{preco:(\w+)\}\}/g)].map(x=>x[1])) assert.ok(config.precos[key],key);
+  assert.doesNotMatch(html, /Comprar agora|Finalizar compra/);
 });
 
 test('tema escuro do sistema e o manual usam os mesmos tokens', () => {

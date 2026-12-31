@@ -305,3 +305,21 @@ p { text-wrap: pretty; }
   .prefs-painel button[aria-pressed="true"]::before, .processo ol::before, .processo ol::after { forced-color-adjust: none; background: CanvasText; }
   .camada.ativa { forced-color-adjust: none; background: Highlight; }
 }
+
+/* Catálogo: fichas e listas adaptáveis, sem prometer contratação indisponível */
+.catalogo { padding: var(--respiro) var(--margem); background: var(--bg-ice); }
+.catalogo-intro { margin-top: 1rem; max-width: 65ch; color: var(--ink-muted); }
+.catalogo-piloto { margin-top: 2rem; padding: clamp(1rem, 3vw, 2rem); background: var(--surface); border: var(--bw) solid var(--border-strong); border-radius: 16px; }
+.catalogo-piloto h3 { margin: .6rem 0; }
+.catalogo-piloto p + p { margin-top: .6rem; }
+.catalogo-piloto a { display: inline-block; margin-top: .8rem; color: var(--link); text-decoration: underline; }
+.catalogo-status { font-size: .875rem; font-weight: 600; color: var(--ink-muted); }
+.catalogo-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); gap: 1rem; margin-top: 1.5rem; align-items: start; }
+.catalogo-grupo { background: var(--surface); border: var(--bw) solid var(--border-strong); border-radius: 16px; padding: 1rem; min-width: 0; }
+.catalogo-grupo summary { cursor: pointer; font-size: 1.125rem; font-weight: 600; padding: .5rem; }
+.catalogo-grupo > p { margin: .6rem .5rem; color: var(--ink-muted); }
+.catalogo-grupo dl > div { display: grid; gap: .25rem; padding: .75rem .5rem; border-bottom: var(--bw) solid var(--border); }
+.catalogo-grupo dl > div:last-child { border-bottom: 0; }
+.catalogo-grupo dd { font-weight: 600; color: var(--ink); }
+.catalogo-nota { margin-top: 1.25rem; max-width: 80ch; color: var(--ink-muted); }
+@media (min-width: 1100px) { .catalogo-grupo dl > div { grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); } }
