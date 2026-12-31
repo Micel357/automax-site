@@ -13,6 +13,24 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: Verificar regras para segredos e artefatos locais
+        shell: bash
+        run: |
+          set -euo pipefail
+          for path in .env .env.production backend/.env.local secrets/token.json private.key chave.pfx database.bak database.mdf node_modules/a dist/a coverage/a; do
+            git check-ignore --no-index -q "$path"
+          done
+          for path in .env.example README.md package.json scripts/build/template.mjs docs/schema.sql; do
+            if git check-ignore --no-index -q "$path"; then
+              echo "Arquivo permitido ignorado: $path"
+              exit 1
+            fi
+          done
+          ignored="$(git ls-files -ci --exclude-standard)"
+          if [ -n "$ignored" ]; then
+            echo "Ha arquivos rastreados que deveriam ser ignorados."
+            exit 1
+          fi
       - run: npm ci
       - run: npm test
       - run: npm run build:preview
