@@ -23,7 +23,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      # Trocar por `npm run build` quando o WhatsApp estiver em site.config.js
+      # Trocar por `npm run build` quando o WhatsApp estiver em config/site.config.js
       - run: npm run build:preview
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -4,42 +4,126 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const raiz = document.documentElement;
+raiz.classList.add('js');
+
+// Preferências de exibição: a escolha feita aqui vale mais que a do sistema.
+// Só estas três chaves vão para o localStorage; nenhum dado do visitante.
+const PREFS = {
+  theme: { ligado: 'dark', desligado: 'light', sistema: matchMedia('(prefers-color-scheme: dark)') },
+  contrast: { ligado: 'high', desligado: 'normal', sistema: matchMedia('(prefers-contrast: more)') },
+  motion: { ligado: 'reduce', desligado: 'full', sistema: matchMedia('(prefers-reduced-motion: reduce)') },
+};
+function lerPref(nome) {
+  try { return localStorage.getItem(`automax.pref.${nome}`); } catch { return null; }
+}
+function salvarPref(nome, valor) {
+  try { localStorage.setItem(`automax.pref.${nome}`, valor); } catch { /* sem armazenamento: vale só nesta visita */ }
+}
+function prefAtiva(nome) {
+  const { ligado, sistema } = PREFS[nome];
+  const escolha = raiz.dataset[nome];
+  return escolha ? escolha === ligado : sistema.matches;
+}
+function mostrarPrefs() {
+  $$('[data-pref]').forEach((b) => b.setAttribute('aria-pressed', String(prefAtiva(b.dataset.pref))));
+  $('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(raiz).getPropertyValue('--bg').trim());
+}
+Object.entries(PREFS).forEach(([nome, { ligado, desligado, sistema }]) => {
+  const salvo = lerPref(nome);
+  if (salvo === ligado || salvo === desligado) raiz.dataset[nome] = salvo;
+  sistema.addEventListener('change', () => {
+    mostrarPrefs();
+    if (nome === 'motion') aplicarMovimento();
+  });
+});
+$$('[data-pref]').forEach((b) => b.addEventListener('click', () => {
+  const nome = b.dataset.pref;
+  const valor = prefAtiva(nome) ? PREFS[nome].desligado : PREFS[nome].ligado;
+  raiz.dataset[nome] = valor;
+  salvarPref(nome, valor);
+  mostrarPrefs();
+  if (nome === 'motion') aplicarMovimento();
+}));
+mostrarPrefs();
+
+// Menu recolhível e painel de exibição
+const topo = $('.topo');
+const menu = $('#menu');
+const menuBotao = $('#menu-botao');
+const prefs = $('#prefs');
+if (prefs) prefs.hidden = false;
+function abrirMenu(aberto) {
+  menu?.classList.toggle('aberto', aberto);
+  menuBotao?.setAttribute('aria-expanded', String(aberto));
+}
+const menuMobile = matchMedia('(max-width: 960px)');
+const menuAberto = () => menuBotao?.getAttribute('aria-expanded') === 'true';
+function fecharTudo() {
+  if (prefs) prefs.open = false;
+  abrirMenu(false);
+}
+menuBotao?.addEventListener('click', () => abrirMenu(!menuAberto()));
+menuMobile.addEventListener('change', ({ matches }) => {
+  const foco = document.activeElement;
+  fecharTudo();
+  if (matches && menu?.contains(foco)) menuBotao?.focus();
+  if (!matches && foco === menuBotao) $('a', menu)?.focus();
+});
+menu?.addEventListener('click', (e) => { if (e.target.closest('a')) fecharTudo(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  // Fecha uma coisa por vez e devolve o foco a quem abriu
+  if (prefs?.open) {
+    prefs.open = false;
+    $('summary', prefs)?.focus();
+  } else if (menuAberto()) {
+    abrirMenu(false);
+    if (menuMobile.matches) menuBotao?.focus();
+  }
+});
+document.addEventListener('pointerdown', (e) => { if (topo && !topo.contains(e.target)) fecharTudo(); });
+topo?.addEventListener('focusout', (e) => { if (e.relatedTarget && !topo.contains(e.relatedTarget)) fecharTudo(); });
 
 // Contato: a escolha do visitante vira a mensagem do WhatsApp
 const previa = $('#previa');
 const enviar = $('#enviar');
 function atualizarMensagem() {
+  if (!previa || !enviar) return;
   const texto = `Olá, AUTOMAX! Vim pelo site. Aqui, o cliente espera mais ${$('input[name=espera]:checked').value}. Podem analisar meu caso?`;
   previa.textContent = texto;
   if (enviar.hostname === 'wa.me') enviar.href = `${enviar.origin}${enviar.pathname}?text=${encodeURIComponent(texto)}`;
 }
 $$('input[name=espera]').forEach((r) => r.addEventListener('change', atualizarMensagem));
-if ($('input[name=espera]:checked').value !== 'por uma primeira resposta') atualizarMensagem(); // formulário restaurado pelo navegador
+const marcada = $('input[name=espera]:checked');
+if (marcada && marcada.value !== 'por uma primeira resposta') atualizarMensagem(); // formulário restaurado pelo navegador
 
 // Soluções: a camada acompanha o texto em leitura (também sem movimento)
 const camadas = $$('.camada');
-$$('.passos article').forEach((passo, i) => ScrollTrigger.create({
+const passos = $$('.passos article');
+passos.forEach((passo, i) => ScrollTrigger.create({
   trigger: passo, start: 'top 60%', end: 'bottom 60%',
-  onToggle: ({ isActive }) => isActive && camadas.forEach((c, n) => c.classList.toggle('ativa', n === i)),
+  onToggle: ({ isActive }) => {
+    if (!isActive) return;
+    camadas.forEach((c, n) => c.classList.toggle('ativa', n === i));
+    passos.forEach((p, n) => p.classList.toggle('ativo', n === i));
+  },
 }));
 
-const mm = gsap.matchMedia();
-mm.add({
-  cena: '(prefers-reduced-motion: no-preference) and (min-height: 561px)',
-  largo: '(min-width: 761px)',
-  mouse: '(hover: hover) and (pointer: fine)',
-}, (ctx) => {
+// Cenas com GSAP. Regra: texto essencial só se desloca, nunca começa invisível.
+function criarCenas(ctx) {
   const { cena, largo, mouse } = ctx.conditions;
-  if (!cena) return;
-  document.documentElement.classList.add('movimento');
+  const hero = $('.hero-tela');
+  const mundo = $('.mundo');
+  if (!cena || !hero || !mundo) return undefined;
+  raiz.classList.add('movimento');
 
-  // 1. Câmera atravessa as mensagens; a última parte organiza o pedido
+  // 1. Câmera atravessa as mensagens (decorativas) enquanto o título fica parado
   const LENTE = 1000;
   const PERCURSO = 3500;
-  const mundo = $('.mundo');
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
-    scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: 0.6 },
+    scrollTrigger: { trigger: '.hero-palco', start: 'top top', end: 'bottom top', scrub: 0.6 },
   });
   tl.fromTo(mundo, { z: 0 }, { z: PERCURSO, duration: 5 }, 0);
   $$('.balao', mundo).forEach((b) => {
@@ -49,18 +133,6 @@ mm.add({
     if (b.classList.contains('fundo')) tl.fromTo(b, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7, immediateRender: false }, Math.max(0.3, ((-z - 1700) / PERCURSO) * 5));
     tl.to(b, { autoAlpha: 0, duration: 0.45 }, Math.max(0.1, saida - 0.45));
   });
-  tl.to('.hero-texto', { z: 0, scale: 1.12, autoAlpha: 0, duration: 1.1, ease: 'power1.in', transformOrigin: '20% 80%' }, 0.25);
-
-  tl.set('.ordem', { visibility: 'visible' }, 4.4)
-    .from('.ordem-texto', { autoAlpha: 0, y: 60, duration: 0.8 }, 4.4);
-  const origem = [[-260, -180, -900, 14], [240, -80, -700, -18], [-300, 160, -600, 12], [260, 220, -800, -14]];
-  $$('.conversa .balao').forEach((b, i) => {
-    const [x, y, z, r] = origem[i].map((v, n) => (largo || n > 1 ? v : v * 0.35));
-    tl.from(b, { x, y, z, rotationZ: r, autoAlpha: 0, duration: 1.1, ease: 'power2.out' }, 4.5 + i * 0.45);
-  });
-  tl.from('.ficha', { z: -500, rotationY: largo ? -55 : 0, rotationX: largo ? 0 : 40, autoAlpha: 0, duration: 1.2, ease: 'power2.out' }, 5.9)
-    .from('.ficha dd', { autoAlpha: 0, x: 16, duration: 0.3, stagger: 0.25 }, 6.7)
-    .to({}, { duration: 1 });
 
   // Chegada: as mensagens surgem do fundo, uma única vez
   if (window.scrollY < 10) gsap.from('.mundo-lente', { opacity: 0, scale: 0.86, duration: 1.8, ease: 'power3.out', clearProps: 'all' });
@@ -71,20 +143,35 @@ mm.add({
     const ry = gsap.quickTo(mundo, 'rotationY', { duration: 1.2, ease: 'power3' });
     const rx = gsap.quickTo(mundo, 'rotationX', { duration: 1.2, ease: 'power3' });
     mover = (e) => { ry((e.clientX / innerWidth - 0.5) * 7); rx((0.5 - e.clientY / innerHeight) * 5); };
-    $('.hero').addEventListener('pointermove', mover, { passive: true });
+    hero.addEventListener('pointermove', mover, { passive: true });
   }
+
+  // A conversa espalhada se organiza no pedido
+  const ordem = gsap.timeline({
+    defaults: { ease: 'power2.out' },
+    scrollTrigger: { trigger: '.cena', start: 'top bottom', end: largo ? 'top 35%' : 'top 20%', scrub: 0.6 },
+  });
+  const origem = [[-160, -60, -400, 10], [140, -30, -300, -12], [-180, 60, -260, 8], [150, 90, -340, -10]];
+  $$('.conversa .balao').forEach((b, i) => {
+    const [x, y, z, r] = (origem[i] || origem[0]).map((v, n) => (largo || n > 1 ? v : v * 0.3));
+    ordem.from(b, { x, y, z, rotationZ: r, duration: 1.1 }, i * 0.2);
+  });
+  ordem.from('.ficha', { z: -300, rotationY: largo ? -40 : 0, rotationX: largo ? 0 : 25, duration: 1.2 }, 0.5)
+    .from('.ficha dd', { x: 16, duration: 0.3, stagger: 0.15 }, 1);
 
   // 2. Relógio: das 22h às 8h enquanto os problemas passam
   const hora = $('.relogio-hora');
-  gsap.fromTo({ min: 1320 }, { min: 1320 }, {
-    min: 1920, ease: 'none',
-    onUpdate() {
-      const m = Math.round(this.targets()[0].min) % 1440;
-      const t = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-      if (hora.textContent !== t) hora.textContent = t;
-    },
-    scrollTrigger: { trigger: '.problemas', start: 'top 40%', end: 'bottom bottom', scrub: 0.4 },
-  });
+  if (hora) {
+    gsap.fromTo({ min: 1320 }, { min: 1320 }, {
+      min: 1920, ease: 'none',
+      onUpdate() {
+        const m = Math.round(this.targets()[0].min) % 1440;
+        const t = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+        if (hora.textContent !== t) hora.textContent = t;
+      },
+      scrollTrigger: { trigger: '.problemas', start: 'top 40%', end: 'bottom bottom', scrub: 0.4 },
+    });
+  }
 
   // 3. Camadas se separam em profundidade
   gsap.from('.camadas', { rotationX: 78, rotationZ: -12, scale: 0.8, ease: 'none', scrollTrigger: { trigger: '.solucoes-grade', start: 'top bottom', end: 'top top', scrub: 0.6 } });
@@ -94,19 +181,40 @@ mm.add({
   // 4. Linha do processo
   gsap.fromTo('.processo ol', { '--avanco': 0 }, { '--avanco': 1, ease: 'none', scrollTrigger: { trigger: '.processo ol', start: 'top 80%', end: largo ? 'top 25%' : 'bottom 65%', scrub: 0.5 } });
 
-  // 5. O azul da marca abre até ocupar a tela
-  gsap.fromTo('.azul', { clipPath: 'inset(14% 9% 0% 9% round 48px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: '.azul', start: 'top bottom', end: 'top 15%', scrub: true } });
+  // 5. O azul da marca abre até ocupar a tela (o recorte cabe na margem, sem cortar texto)
+  gsap.fromTo('.azul', { clipPath: 'inset(5% 3% 0% 3% round 48px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: '.azul', start: 'top bottom', end: 'top 15%', scrub: true } });
 
   // 6. Planos chegam de profundidades diferentes
   if (largo) $$('.plano').forEach((p, i) => gsap.from(p, { z: -160 * (i + 1), y: 90 * (i + 1), rotationX: -12, ease: 'none', scrollTrigger: { trigger: '.planos-grade', start: 'top bottom', end: 'top 45%', scrub: 0.6 } }));
 
   ScrollTrigger.refresh();
   return () => {
-    document.documentElement.classList.remove('movimento');
-    hora.textContent = '22:00';
-    if (mover) $('.hero').removeEventListener('pointermove', mover);
+    raiz.classList.remove('movimento');
+    if (hora) hora.textContent = '22:00';
+    if (mover) hero.removeEventListener('pointermove', mover);
   };
-});
+}
+
+// Liga ou desliga as cenas sem recarregar. revert() desfaz animações, gatilhos e estilos inline.
+let mm;
+function aplicarMovimento() {
+  const secao = $$('main > section').find((s) => s.getBoundingClientRect().bottom > innerHeight / 3);
+  const antes = secao?.getBoundingClientRect().bottom;
+  mm?.revert();
+  mm = undefined;
+  if (!prefAtiva('motion')) {
+    mm = gsap.matchMedia();
+    mm.add({
+      cena: '(min-height: 561px)',
+      largo: '(min-width: 761px)',
+      mouse: '(hover: hover) and (pointer: fine)',
+    }, criarCenas);
+  }
+  ScrollTrigger.refresh();
+  // A altura do hero muda: mantém o visitante no trecho que estava lendo
+  if (secao && window.scrollY > 10) window.scrollBy({ top: secao.getBoundingClientRect().bottom - antes, behavior: 'instant' });
+}
+aplicarMovimento();
 
 // As cenas mudam a altura da página: reposiciona quem chegou por um link com âncora
 if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });

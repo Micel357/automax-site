@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AUTOMAX | Automação de atendimento, vendas e processos com IA</title>
   <meta name="description" content="A AUTOMAX organiza atendimento, vendas e tarefas repetitivas com automação, inteligência artificial, integrações e sites. Converse pelo WhatsApp.">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#FFFFFF">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="AUTOMAX">
@@ -15,7 +15,7 @@
   <link rel="icon" href="/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/src/style.css">
+  <link rel="stylesheet" href="/src/styles/site.css">
   <!--head-->
 </head>
 <body>
@@ -23,17 +23,30 @@
 
 <header class="topo">
   <a class="topo-marca" href="#inicio" aria-label="AUTOMAX, início"><img src="/img/automax-marca.webp" width="389" height="96" alt=""></a>
-  <nav aria-label="Principal">
-    <a href="#solucoes">Soluções</a>
-    <a href="#processo">Como funciona</a>
-    <a href="#planos">Planos</a>
-  </nav>
-  <a class="botao botao-menor" href="{{wa:geral}}">Chamar no WhatsApp</a>
+  <button class="menu-botao" id="menu-botao" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icone" aria-hidden="true"></span>Menu</button>
+  <div class="menu" id="menu">
+    <nav aria-label="Principal">
+      <a href="#solucoes">Soluções</a>
+      <a href="#processo">Como funciona</a>
+      <a href="#planos">Planos</a>
+    </nav>
+    <!-- Depende de JavaScript: o script revela o painel -->
+    <details class="prefs" id="prefs" hidden>
+      <summary>Exibição</summary>
+      <div class="prefs-painel" role="group" aria-label="Preferências de exibição">
+        <button type="button" data-pref="theme" aria-pressed="false">Tema escuro</button>
+        <button type="button" data-pref="contrast" aria-pressed="false">Alto contraste / daltonismo</button>
+        <button type="button" data-pref="motion" aria-pressed="false">Reduzir movimento</button>
+      </div>
+    </details>
+    <a class="botao botao-menor" href="{{wa:geral}}">Solicitar diagnóstico</a>
+  </div>
 </header>
 
 <main id="conteudo">
 
 <section class="hero" id="inicio" aria-labelledby="titulo">
+  <div class="hero-palco">
   <div class="hero-tela">
     <div class="mundo-lente" aria-hidden="true">
       <div class="mundo">
@@ -61,13 +74,17 @@
     </div>
 
     <div class="hero-texto">
-      <h1 id="titulo">Seu cliente perguntou. Alguém&nbsp;viu?</h1>
-      <p>A AUTOMAX organiza atendimento, vendas e tarefas repetitivas com automação, inteligência artificial e integrações. Sua equipe continua por perto.</p>
-      <div class="acoes">
-        <a class="botao" href="{{wa:geral}}">Chamar no WhatsApp</a>
-        <a class="link" href="#solucoes">Ver soluções</a>
+      <div class="hero-conteudo">
+        <h1 id="titulo">Automatize tarefas. Conecte sistemas. Faça seu negócio evoluir.</h1>
+        <p>Desenvolvemos soluções digitais personalizadas para profissionais e empresas, simplificando processos, atendimento e operação.</p>
+        <div class="acoes">
+          <a class="botao" href="#solucoes">Explorar soluções</a>
+          <a class="botao botao-claro" href="{{wa:geral}}">Solicitar diagnóstico</a>
+        </div>
       </div>
     </div>
+  </div>
+  </div>
 
     <div class="ordem">
       <div class="ordem-texto">
@@ -75,6 +92,7 @@
         <p>O primeiro atendimento responde, pergunta o que importa e entrega tudo anotado para sua equipe decidir.</p>
       </div>
       <figure class="cena">
+        <figcaption><strong>Simulação</strong> Conversa e pedido fictícios, só para ilustrar.</figcaption>
         <div class="conversa">
           <p class="balao"><span class="sr">Cliente: </span>Tem no tamanho M?</p>
           <p class="balao resposta"><span class="sr">Atendimento: </span>Oi! Qual peça e qual cor você procura?</p>
@@ -90,10 +108,8 @@
             <div><dt>Próximo passo</dt><dd>Vendedor confirma o estoque</dd></div>
           </dl>
         </div>
-        <figcaption>Simulação de conversa</figcaption>
       </figure>
     </div>
-  </div>
 </section>
 
 <section class="espera" aria-labelledby="t-espera">

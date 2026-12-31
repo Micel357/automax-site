@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
-import config from './site.config.js';
-import { renderizar, validar } from './scripts/template.mjs';
+import config from './config/site.config.js';
+import { renderizar, validar } from './scripts/build/template.mjs';
 
 export default defineConfig(({ mode, command }) => ({
   base: './',
@@ -11,7 +11,7 @@ export default defineConfig(({ mode, command }) => ({
       const erros = validar(config);
       // Publicar sem WhatsApp deixaria todos os botões sem destino: a build oficial para aqui.
       if (command === 'build' && mode === 'production' && erros.length) {
-        throw new Error(`\n\nsite.config.js incompleto:\n- ${erros.join('\n- ')}\n\nPara gerar só uma prévia: npm run build:preview\n`);
+        throw new Error(`\n\nconfig/site.config.js incompleto:\n- ${erros.join('\n- ')}\n\nPara gerar só uma prévia: npm run build:preview\n`);
       }
     },
     transformIndexHtml: { order: 'pre', handler: (html) => renderizar(html, config) },

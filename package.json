@@ -8,8 +8,8 @@
     "build": "vite build",
     "build:preview": "vite build --mode preview",
     "preview": "vite preview",
-    "test": "node --test scripts/site.test.mjs",
-    "assets": "node scripts/gerar-imagens.mjs"
+    "test": "node --test tests/site.test.mjs",
+    "assets": "node scripts/assets/gerar-imagens.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1"
