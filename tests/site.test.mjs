@@ -5,38 +5,111 @@ import config from '../config/site.config.js';
 import { gerarRobots, gerarSitemap, linkWhatsapp, renderizar, renderizar404, validar } from '../scripts/build/template.mjs';
 
 const fonte = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const pronto = { ...config, whatsapp: '5500000000000', siteUrl: 'https://exemplo.test' }; // dados fictícios
+// Dados sintéticos, só para teste. Nunca copiar para config/site.config.js.
+const pronto = {
+  ...config,
+  whatsapp: '5511900000001',
+  whatsappAlternativo: '5511900000002',
+  emailInstitucional: 'contato@exemplo.test',
+  siteUrl: 'https://exemplo.test',
+};
+const numerosInvalidos = [
+  '', undefined, null, 5511900000003, ['5511900000003'], '+5511900000003', '(11) 90000-0003', '11900000003', '5500900000003',
+  '5520900000003', '551190000000', '5511800000003', '55119000000031', ' 5511900000003', '5511900000003\n', '5511900000003\r\nX: y',
+  '5511900000003?text=x', '5511900000003"onclick="x', '５５11900000003', 'javascript:alert(1)',
+];
+const emailsInvalidos = [
+  '', undefined, null, ['contato@exemplo.test'], 'contato', 'contato@exemplo', 'contato@@exemplo.test', 'a@b@exemplo.test',
+  'mailto:contato@exemplo.test', 'contato@exemplo.test\n', 'contato@exemplo.test\r\nBcc: x@exemplo.test', 'contato\u0000@exemplo.test',
+  'contato@exemplo.test?subject=x', 'contato@exemplo.test,x@exemplo.test', 'contato%0A@exemplo.test', ' contato@exemplo.test',
+  '"contato"@exemplo.test', '<b>@exemplo.test', 'contato..x@exemplo.test', 'contató@exemplo.test', 'contato@127.0.0.1',
+  'contato@-exemplo.test', `${'a'.repeat(250)}@exemplo.test`,
+];
 
 test('configuração incompleta é recusada e a completa passa', () => {
-  assert.equal(validar({ ...config, whatsapp: '', siteUrl: '' }).length, 2);
-  assert.equal(validar({ ...pronto, whatsapp: '(81) 9999' }).length, 1);
+  assert.equal(validar({ ...config, whatsapp: '', whatsappAlternativo: '', emailInstitucional: '', siteUrl: '' }).length, 4);
   assert.deepEqual(validar(pronto), []);
+  assert.deepEqual(validar({ ...pronto, whatsappAlternativo: '551130000000' }), []); // fixo
+});
+test('gate exige dois números brasileiros distintos e e-mail simples', () => {
+  const unicoErro = (c, campo, caso) => {
+    const erros = validar(c);
+    assert.equal(erros.length, 1, caso);
+    assert.ok(erros[0].startsWith(`${campo}:`), caso);
+  };
+  for (const n of numerosInvalidos) {
+    for (const campo of ['whatsapp', 'whatsappAlternativo']) unicoErro({ ...pronto, [campo]: n }, campo, `${campo} ${JSON.stringify(n)}`);
+  }
+  unicoErro({ ...pronto, whatsappAlternativo: pronto.whatsapp }, 'whatsappAlternativo', 'números repetidos');
+  for (const e of emailsInvalidos) unicoErro({ ...pronto, emailInstitucional: e }, 'emailInstitucional', JSON.stringify(e));
+});
+test('contato incompleto não expõe nenhum canal, nem os que já são válidos', () => {
+  const incompletos = [
+    ...numerosInvalidos.flatMap((n) => [{ whatsapp: n }, { whatsappAlternativo: n }]),
+    { whatsappAlternativo: pronto.whatsapp },
+    ...emailsInvalidos.map((e) => ({ emailInstitucional: e })),
+  ];
+  for (const parcial of incompletos) {
+    const c = { ...pronto, ...parcial };
+    const caso = JSON.stringify(parcial);
+    const html = renderizar(fonte, c);
+    assert.doesNotMatch(html, /wa\.me|mailto:|contactPoint|"email"|9000000|@exemplo|data-whatsapp-action/, caso);
+    assert.match(html, /name="robots" content="noindex"/, caso);
+    assert.match(html, /Status do contato: pendente\./, caso);
+    assert.match(html, /href="#contato">Conversar sobre o Business</, caso);
+    assert.match(html, /href="#contato">Conversar sobre o Pro</, caso);
+    for (const campo of ['whatsapp', 'whatsappAlternativo']) assert.equal(linkWhatsapp(c, 'contato', campo), '#contato', caso);
+  }
+});
+test('contato completo mostra os três canais com rótulos genéricos e links seguros', () => {
+  const html = renderizar(fonte, pronto);
+  const ancora = (rotulo) => html.match(new RegExp(`<a [^>]*>${rotulo}</a>`))[0];
+  for (const [rotulo, numero] of [['Revisar mensagem no WhatsApp', pronto.whatsapp], ['WhatsApp 1', pronto.whatsapp], ['WhatsApp 2', pronto.whatsappAlternativo]]) {
+    const a = ancora(rotulo);
+    assert.ok(a.includes(`href="https://wa.me/${numero}?text=${encodeURIComponent(config.mensagens.contato)}"`), rotulo);
+    assert.match(a, /target="_blank" rel="noopener noreferrer"/, rotulo);
+  }
+  assert.match(ancora('E-mail AutoMax'), /href="mailto:contato@exemplo\.test"/);
+  assert.match(html, /Status do contato: disponível\./);
+  assert.doesNotMatch(html, /[Cc]ontato pendente|contratação indisponível|Canal de contato indisponível/);
+  const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+  assert.deepEqual(ld.contactPoint.map((p) => p.telephone), [`+${pronto.whatsapp}`, `+${pronto.whatsappAlternativo}`]);
+  assert.equal(ld.email, pronto.emailInstitucional);
+});
+test('prévia fica sem indexação mesmo com contato completo; só a build oficial indexa', () => {
+  assert.match(renderizar(fonte, pronto, { previa: true }), /name="robots" content="noindex"/);
+  assert.doesNotMatch(renderizar(fonte, pronto), /name="robots"/);
+  const vite = readFileSync(new URL('../vite.config.js', import.meta.url), 'utf8');
+  assert.match(vite, /renderizar\(html, config, \{ previa: mode !== 'production' \}\)/);
 });
 test('links do WhatsApp levam número e mensagem', () => {
   const u = new URL(linkWhatsapp(pronto, 'start'));
-  assert.equal(u.pathname, '/5500000000000');
+  assert.equal(u.pathname, `/${pronto.whatsapp}`);
   assert.equal(u.searchParams.get('text'), config.mensagens.start);
+  assert.equal(new URL(linkWhatsapp(pronto, 'start', 'whatsappAlternativo')).pathname, `/${pronto.whatsappAlternativo}`);
 });
 test('sem número, botões levam ao contato e o aviso aparece', () => {
   const html = renderizar(fonte, { ...config, whatsapp: '' });
   assert.ok(!html.includes('wa.me') && html.includes('class="pendente"'));
   assert.match(html, /Prévia do catálogo/);
   assert.match(html, /Contato pendente/);
-  assert.match(html, /WhatsApp comercial ainda não configurado/);
+  assert.match(html, /Canais comerciais ainda não configurados/);
   assert.doesNotMatch(html, /id="enviar" href=/);
 });
 test('página pronta não tem marcador, aviso ou âncora quebrada', () => {
   const html = renderizar(fonte, pronto);
-  assert.ok(!html.includes('{{') && html.includes('Contato pendente') && html.includes('rel="canonical"'));
+  assert.doesNotMatch(html, /\{\{|<!--[\w-]+-->/);
+  assert.ok(html.includes('Contato disponível') && html.includes('rel="canonical"'));
   assert.match(html, /data-whatsapp-action/);
   assert.match(script, /Revise a mensagem e confirme o envio no WhatsApp/);
+  assert.doesNotMatch(script, /Contato pendente/);
   assert.equal(html.match(/https:\/\/wa\.me/g).length, 5);
   for (const [, id] of html.matchAll(/href="#([\w-]+)"/g)) assert.ok(html.includes(`id="${id}"`), id);
   assert.equal(html.match(/<h1/g).length, 1);
 });
 test('preço só aparece quando configurado', () => {
   assert.ok(!/R\$/.test(renderizar(fonte, { ...config, precos: {} })));
-  assert.ok(renderizar(fonte, { ...config, precos: { start: 'Preço de teste' } }).includes('Preço de teste'));
+  assert.ok(renderizar(fonte, { ...config, precos: { business: 'Preço de teste' } }).includes('Preço de teste'));
 });
 test('diagnóstico usa somente opções fechadas e atualiza texto sem HTML', () => {
   const opcoes = [...fonte.matchAll(/<input type="radio" name="demanda" value="([^"]+)"/g)].map(([, v]) => v);
@@ -45,9 +118,11 @@ test('diagnóstico usa somente opções fechadas e atualiza texto sem HTML', () 
   assert.match(script, /enviar\?\.addEventListener\('click'/);
   assert.match(script, /destino\.protocol === 'https:' && destino\.hostname === 'wa\.me'/);
   assert.match(script, /event\.preventDefault\(\)/);
-  assert.match(fonte, /Status do contato: pendente/);
+  assert.match(script, /destino\.search = `\?text=\$\{encodeURIComponent\(mensagem\)\}`/);
+  assert.match(renderizar(fonte, { ...config, whatsapp: '' }), /Status do contato: pendente\./);
   assert.match(fonte, /Nenhum dado pessoal é solicitado ou armazenado/);
-  assert.doesNotMatch(fonte, /<input[^>]+type="(?:text|email|tel|search)"/i);
+  assert.match(fonte, /<input id="filtro-servicos" type="search" autocomplete="off"/);
+  assert.doesNotMatch(fonte, /<input[^>]+type="(?:text|email|tel)"/i);
 });
 
 // Ciclo 1: hero, temas, preferências e menu (verificações estáticas; não substituem teste em navegador)
@@ -76,7 +151,7 @@ test('hero traz a proposta, os dois CTAs e a simulação rotulada', () => {
   assert.match(fonte, /<figcaption><strong>Simulação<\/strong>/);
 });
 test('fonte mantém links comerciais e noindex na prévia sem número', () => {
-  assert.equal(fonte.match(/\{\{wa:\w+\}\}/g).length, 4);
+  assert.equal(fonte.match(/\{\{wa:\w+\}\}/g).length, 2);
   assert.match(fonte, /<!--contato-botao-->/);
   assert.ok(!/R\$/.test(fonte));
   assert.match(renderizar(fonte, { ...config, whatsapp: '' }), /name="robots" content="noindex"/);
@@ -110,11 +185,15 @@ test('contraste forçado mantém foco da marca e alto contraste oculta a decora�
 
 test('catálogo distingue piloto, modalidades e tabela comercial autorizada', () => {
   const html = renderizar(fonte, { ...config, whatsapp: '' });
-  for (const [key, esperado] of Object.entries({start:'R$ 1.397 + R$ 149/mês',business:'R$ 2.997 + R$ 297/mês',pro:'R$ 4.997 + R$ 597/mês'})) assert.ok(config.precos[key].includes(esperado) && html.includes(esperado));
-  assert.match(html, /Central de Vendas — Start/);
+  for (const [key, esperado] of Object.entries({business:'R$ 2.997 + R$ 297/mês',pro:'R$ 4.997 + R$ 597/mês'})) assert.ok(config.precos[key].includes(esperado) && html.includes(esperado));
+  assert.match(html, /Central de Vendas/);
+  assert.match(html, /Uma solução por produto, com recorrência própria/);
+  // A referência geral do Start fica só no config até haver preço validado por produto.
+  assert.doesNotMatch(fonte, /\{\{preco:start\}\}/);
+  assert.ok(!html.includes(config.precos.start) && !html.includes('R$ 1.397'));
   assert.match(html, /produto piloto/);
   assert.match(html, /preço específico ainda não disponíveis/);
-  assert.match(html, /Projetos do zero, sob orçamento/);
+  assert.match(html, /Projetos do zero · consultoria e desenvolvimento/);
   assert.equal((fonte.match(/class="catalogo-grupo"/g)||[]).length,4);
   for(const key of [...fonte.matchAll(/\{\{preco:(\w+)\}\}/g)].map(x=>x[1])) assert.ok(config.precos[key],key);
   assert.doesNotMatch(html, /Comprar agora|Finalizar compra/);
@@ -171,7 +250,7 @@ test('quatro pilares, seis etapas e duas jornadas estão expostos como conteúdo
 });
 
 test('27 serviços e valores comerciais existentes continuam no catálogo', () => {
-  const catalogo = fonte.match(/<div class="catalogo-lista">([\s\S]*?)<\/div>\s*<p class="catalogo-nota/)[1];
+  const catalogo = fonte.match(/<div class="catalogo-lista">([\s\S]*?)<\/div>\s*<p class="catalogo-vazio/)[1];
   const chaves = [...catalogo.matchAll(/\{\{preco:(\w+)\}\}/g)].map(([, k]) => k);
   assert.equal(chaves.length, 27);
   assert.equal(new Set(chaves).size, 27);
@@ -179,6 +258,20 @@ test('27 serviços e valores comerciais existentes continuam no catálogo', () =
   assert.equal(config.precos.start, 'Implantação a partir de R$ 1.397 + R$ 149/mês');
   assert.equal(config.precos.business, 'Implantação a partir de R$ 2.997 + R$ 297/mês');
   assert.equal(config.precos.pro, 'Implantação a partir de R$ 4.997 + R$ 597/mês');
+});
+test('config real tem os três contatos vazios ou todos válidos, nunca pela metade', () => {
+  const vazios = ['whatsapp', 'whatsappAlternativo', 'emailInstitucional'].every((campo) => config[campo] === '');
+  assert.ok(vazios || validar({ ...config, siteUrl: pronto.siteUrl }).length === 0);
+});
+
+test('Business e Pro são consultivos; Start fica separado e o piloto não oferece compra', () => {
+  const grade = fonte.match(/<div class="planos-grade">([\s\S]*?)<\/div>\s*<article class="projeto-zero">/)[1];
+  assert.match(grade, /<h3>Business<\/h3>/);
+  assert.match(grade, /<h3>Pro<\/h3>/);
+  assert.doesNotMatch(grade, /<h3>Start<\/h3>/);
+  assert.match(fonte, /data-product-state="pilot"/);
+  assert.doesNotMatch(fonte, /Sebo Digital/);
+  assert.doesNotMatch(fonte, /Comprar agora|Finalizar compra|Download do produto/);
 });
 
 test('renderização rejeita URLs perigosas e escapa valores inseridos no HTML', () => {

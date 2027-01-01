@@ -10,12 +10,12 @@ export default defineConfig(({ mode, command }) => ({
     name: 'automax-config',
     configResolved() {
       const erros = validar(config);
-      // Publicar sem WhatsApp deixaria todos os botões sem destino: a build oficial para aqui.
+      // Publicar sem os dois WhatsApps e o e-mail deixaria o contato sem destino: a build oficial para aqui.
       if (command === 'build' && mode === 'production' && erros.length) {
         throw new Error(`\n\nconfig/site.config.js incompleto:\n- ${erros.join('\n- ')}\n\nPara gerar só uma prévia: npm run build:preview\n`);
       }
     },
-    transformIndexHtml: { order: 'pre', handler: (html) => renderizar(html, config) },
+    transformIndexHtml: { order: 'pre', handler: (html) => renderizar(html, config, { previa: mode !== 'production' }) },
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: '404.html', source: renderizar404(readFileSync(new URL('./404.html', import.meta.url), 'utf8'), config) });
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: gerarRobots(config) });
