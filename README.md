@@ -10,6 +10,14 @@ Landing page estática: Vite, HTML, CSS e GSAP ScrollTrigger.
 
 WhatsApp, domínio, preços e mensagens ficam em `config/site.config.js`. Textos ficam em `index.html`.
 
+## Documentação
+
+- [Requisitos e gates](docs/requisitos.md)
+- [Arquitetura atual e futura](docs/arquitetura.md)
+- [Ameaças e CID](docs/ameacas-cid.md)
+- [Rastreabilidade e critérios de aceite](docs/rastreabilidade.md)
+- [Política de segurança](SECURITY.md)
+
 ## Segurança e configuração de ambientes
 
 - O arquivo .env.example é apenas um modelo para o futuro backend; não contém credenciais e a landing page atual não depende dele. Use .env localmente, fora dos arquivos públicos, e variáveis de ambiente/gerenciador de segredos em produção.
